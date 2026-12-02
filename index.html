@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JoMora 3D – Geschäftssystem</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap');
+:root{--navy:#0F172A;--eis:#E1F5FF;--orange:#F97216;--petrol:#548687;--line:#c6dce5;--muted:#3f4b5e;--white:#fff;--soft:#f3fbff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Archivo',Helvetica,Arial,sans-serif;background:var(--eis);color:var(--navy);display:flex;min-height:100vh;font-size:14px}
+h1,h2,h3,h4{font-stretch:125%;font-weight:800;margin:0;letter-spacing:-.01em}
+h1{font-size:26px}h3{font-size:15px;margin-bottom:12px}
+aside{width:236px;flex:0 0 236px;background:var(--navy);color:var(--eis);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:22px 20px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #1e293b}
+.brand b{font-stretch:125%;font-weight:800;font-size:17px;display:block}
+.brand small{color:#9fb4c0;font-size:11px}
+nav{padding:10px 0;flex:1;overflow:auto}
+nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--eis);text-align:left;padding:10px 20px;font:inherit;cursor:pointer;border-left:3px solid transparent}
+nav button:hover{background:#1e293b}
+nav button.on{border-left-color:var(--orange);background:#1e293b;font-weight:700}
+nav button i{width:14px;height:2px;background:var(--petrol);display:inline-block;box-shadow:0 4px 0 var(--petrol),0 -4px 0 var(--petrol)}
+nav button.on i{background:var(--orange);box-shadow:0 4px 0 var(--orange),0 -4px 0 var(--orange)}
+.side-foot{padding:14px 20px;font-size:11px;color:#9fb4c0;border-top:1px solid #1e293b}
+.layers{height:34px;background:repeating-linear-gradient(to bottom,var(--petrol) 0 2px,transparent 2px 6px);opacity:.55}
+#main{flex:1;padding:28px 34px 60px;min-width:0}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+header.top .bar{width:44px;height:4px;background:var(--orange);margin:10px 0 8px}
+header.top p{margin:0;color:var(--muted)}
+.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--white);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--petrol);border-radius:6px;padding:14px 16px}
+.kpi span{font-size:12px;color:var(--muted);display:block}
+.kpi b{font-size:22px;font-stretch:115%;font-weight:800;display:block;margin-top:4px}
+.kpi small{color:var(--muted)}
+.kpi.neg{border-left-color:var(--orange)}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.btn{background:var(--navy);color:var(--eis);border:1px solid var(--navy);padding:8px 14px;border-radius:4px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.petrol{background:var(--petrol);border-color:var(--petrol);color:var(--navy)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.danger{background:#fff;color:#b42318;border-color:#b42318}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px 8px;border-bottom:2px solid var(--petrol);white-space:nowrap}
+td{padding:8px 8px;border-bottom:1px solid #e3eef3;vertical-align:middle}
+tr:hover td{background:var(--soft)}
+td.r,th.r{text-align:right}
+td.act{text-align:right;white-space:nowrap}
+.tbl{overflow:auto}
+input,select,textarea{font:inherit;color:var(--navy);border:1px solid #b9cfd9;border-radius:4px;padding:7px 9px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--petrol);outline-offset:0;border-color:var(--petrol)}
+input[type=checkbox]{width:auto}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.f{margin-bottom:12px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--eis);border:1px solid var(--petrol)}
+.b-ok{background:var(--petrol);color:var(--navy);border-color:var(--petrol)}
+.b-warn{background:var(--orange);color:var(--navy);border-color:var(--orange)}
+.b-mute{background:#eef2f5;color:var(--muted);border-color:#cfd8de}
+.ein{color:#2f6264;font-weight:700}.aus{color:#b4440a;font-weight:700}
+.note{background:var(--soft);border-left:4px solid var(--petrol);padding:10px 14px;border-radius:4px;color:var(--muted);font-size:13px;margin:10px 0}
+.note.warn{border-left-color:var(--orange)}
+.prog{height:10px;background:#e3eef3;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.prog div{height:100%;background:var(--petrol)}
+.prog.hot div{background:var(--orange)}
+.muted{color:var(--muted)}.small{font-size:12px}
+.chart{width:100%;height:auto}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.res{background:var(--navy);color:var(--eis);border-radius:6px;padding:20px}
+.res h3{color:var(--eis)}
+.res table td{border-bottom:1px solid #1e293b;color:var(--eis)}
+.res tr:hover td{background:transparent}
+.res .big{font-size:34px;font-weight:800;font-stretch:125%;color:var(--orange)}
+.res .sum td{font-weight:800;border-top:2px solid var(--petrol)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:50px 16px}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:8px;width:620px;max-width:100%;padding:22px 24px;border-top:5px solid var(--orange)}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:var(--eis);padding:12px 18px;border-radius:6px;border-left:4px solid var(--orange);display:none;z-index:60}
+.dropzone{border:2px dashed var(--petrol);border-radius:8px;padding:28px;text-align:center;background:var(--soft);cursor:pointer}
+.dropzone.over{background:var(--eis);border-color:var(--orange)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:6px 0 6px 34px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:4px;width:22px;height:22px;border-radius:50%;background:var(--petrol);color:var(--navy);font-weight:800;text-align:center;line-height:22px;font-size:12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--navy);background:#fff;padding:6px 12px;border-radius:20px;cursor:pointer;font:inherit;font-size:13px}
+.tabs button.on{background:var(--navy);color:var(--eis)}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+#print{display:none}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3,.g2{grid-template-columns:1fr}}
+@media (max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:static}nav{display:flex;overflow:auto;padding:0}nav button{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}nav button.on{border-bottom-color:var(--orange)}.side-foot,.layers{display:none}#main{padding:18px}}
+/* Druck */
+.doc{width:210mm;min-height:296mm;padding:16mm 18mm 34mm;position:relative;background:#fff;color:var(--navy);font-size:10pt;page-break-after:always;overflow:hidden}
+.doc h1{font-size:22pt}
+.doc .hd{display:flex;justify-content:space-between;align-items:flex-start}
+.doc .sender{font-size:7.5pt;color:var(--muted);border-bottom:.3mm solid var(--petrol);display:inline-block;padding-bottom:1mm;margin:14mm 0 3mm}
+.doc .meta td{border:0;padding:1mm 0 1mm 6mm;font-size:9.5pt}
+.doc .meta td:first-child{color:var(--muted);padding-left:0}
+.doc table.pos th{border-bottom:.5mm solid var(--navy);color:var(--navy)}
+.doc table.pos td{border-bottom:.2mm solid #d4e3ea}
+.doc .tot td{border:0;padding:1.2mm 8px}
+.doc .tot .grand td{font-weight:800;font-size:12pt;border-top:.6mm solid var(--orange);padding-top:2mm}
+.doc .ft{position:absolute;left:18mm;right:18mm;bottom:10mm;font-size:7.5pt;color:var(--muted);display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;border-top:.3mm solid var(--petrol);padding-top:3mm}
+.doc .stripe{position:absolute;right:0;top:0;width:46mm;height:9mm;background:repeating-linear-gradient(to bottom,var(--petrol) 0 .5mm,transparent .5mm 1.6mm)}
+.labels{display:grid;grid-template-columns:repeat(2,88mm);gap:6mm;padding:12mm;background:#fff}
+.label{height:40mm;display:flex;border:.3mm solid #c6dce5;background:#fff;page-break-inside:avoid}
+.label .lg{width:30mm;background:var(--navy);display:flex;align-items:center;justify-content:center}
+.label .tx{padding:4mm 5mm;color:var(--navy);font-size:8.5pt;line-height:1.35}
+.label h4{font-size:11pt;margin-bottom:1.5mm}
+.label .ob{width:9mm;height:1mm;background:var(--orange);margin-bottom:2mm}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff;display:block}
+ aside,#main,.modal-bg,#toast{display:none!important}
+ #print{display:block}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<meta name="theme-color" content="#0F172A">
+<meta name="description" content="JoMora 3D – Geschäftssystem für Verkäufe, Rechnungen, GuV und 3D-Druck-Kalkulation">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JoMora">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAACpUlEQVR42u1WO2tUQRg9Z2bu7G6Sza4KCSiGiCCKIlgFESREggo+CD6wsNUfIFb+C8VWC22sLFyERDSFpBBsFAuNiBgTEAl57W6yd++9M59FwiYhm8fmUZmvusV8c74598w5w+q9NuxkKexw7QKsW2bdFU4AgIDiWsu8QADNBgEUYQMBAY8o4Rq7p7VAI4rZAIAi5hIOjdnQoT0jXW2xE7DeETOB/Jg232d074FINgggAqNkIlS3BltLc6qnI3p3eSqJyeUIziNj5WdR97zOK+LbjQlNeCzOsc5PJpGzYqw0B4JVZh+b1VcG8qNl1ZbxsgkVOYETLG2d/3aClJHxqrranxue0c1WIr8dMhUgbcR5WC3lmNfe5D5Nmr0pSTy3fA88UlZe/koVRlKZFl9xvPk2N/Q3yFsJ3YIo5qXMzZ6AJIoRbw+2fvwT3H3fOjBms4EESnJWnMAQBGRLFAlaAinGvFDY8+q3zQaigOfdxf1NPnHgtlhFmBCA0dBE4vHi3EzvwagYEdy6F1ESh672uCPrp0NGDs+6S+cPVadCZZRs0uyW9RFRwhP7kv6L04ez7vGZ8vUjYVhRgWrQ7JxABCIINALCC2q3VxFhxGP55EPfVDaQMKRRSFyDABkrUAIhjBS+2ulIEWjLeKgFvwwTNhmJPMjG7ZrEw89No7MqbTBSVoWRVLORyZB9ndUaX4qYdz3ZRB4QeDKc/jIeqEAIZIzMVNSd45VLndVqxJrdc4Xv1m7Z+hRZLdBIawDIW7l/svzg1FzsVhUigNmYPuZsvcAwK1360elyMVaKSGk5mk/aW3wUUVBnf867OuXp2VIpZs7W4Ywr30XWLMaKd6w6qLWmX9IidVKvDkVhTFlCrt6AVCoxV8ttUzcpG601hth9eP0HAP8AX4EgciniKnQAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+</head>
+<body>
+<aside>
+ <div class="brand"><span id="sideLogo"></span><div><b>JoMora 3D</b><small>Passgenau für den Alltag.</small></div></div>
+ <nav id="nav"></nav>
+ <div class="layers"></div>
+ <div class="side-foot" id="sideFoot"></div>
+</aside>
+<main id="main"></main>
+<div class="modal-bg" id="mbg"><div class="modal"><h3 id="mtitle"></h3><div id="mbody"></div><div class="foot"><button class="btn ghost" onclick="closeModal()">Abbrechen</button><button class="btn primary" id="msave">Speichern</button></div></div></div>
+<div id="toast"></div>
+<div id="print"></div>
+<input type="file" id="jsonIn" accept=".json" style="display:none" onchange="importBackup(this)">
+<script>
+/* ===== Grundlagen ===== */
+const LOGO_J="M38.0 0.0L37.8 0.0L24.3 0.0L24.1 0.1L24.0 0.3L24.0 54.2L23.9 54.2L23.9 54.6L23.9 54.7L23.9 55.7L23.8 55.7L23.8 56.1L23.7 56.3L23.6 56.8L23.4 57.5L23.2 57.8L23.1 58.3L22.8 58.9L22.3 59.6L21.7 60.5L21.1 61.1L20.3 61.9L18.8 62.9L18.0 63.2L17.2 63.5L17.0 63.6L16.6 63.7L16.5 63.7L15.9 63.9L15.6 64.0L15.5 64.0L15.3 64.0L15.3 64.0L15.1 64.0L15.0 64.1L14.8 64.1L14.8 64.1L13.9 64.1L13.9 64.1L13.5 64.1L13.4 64.2L0.2 64.2L0.1 64.2L0.0 64.3L0.0 64.6L0.0 78.0L0.0 78.0L0.0 78.2L0.2 78.3L13.2 78.3L13.2 78.4L14.2 78.4L14.2 78.3L15.7 78.3L15.8 78.3L16.3 78.2L16.3 78.2L16.5 78.2L16.6 78.2L16.8 78.2L16.9 78.1L17.7 78.0L17.8 78.0L17.9 78.0L18.1 77.9L18.6 77.9L18.6 77.9L18.8 77.9L19.0 77.8L19.2 77.8L19.4 77.7L19.7 77.7L20.2 77.5L20.6 77.4L20.9 77.3L23.2 76.6L23.4 76.4L24.0 76.1L24.1 76.1L24.8 75.8L25.0 75.7L25.5 75.4L26.0 75.1L27.3 74.4L28.9 73.2L29.1 73.0L29.9 72.4L30.5 71.9L30.9 71.4L32.0 70.3L32.8 69.4L33.5 68.4L33.9 68.0L34.3 67.3L35.1 66.1L35.6 65.2L35.6 65.1L36.2 64.0L36.2 63.9L36.3 63.7L36.5 63.0L36.6 62.9L36.7 62.6L36.8 62.3L37.0 61.7L37.2 61.4L37.2 61.3L37.3 60.8L37.3 60.7L37.5 60.3L37.5 60.1L37.5 60.0L37.6 59.4L37.6 59.4L37.7 59.1L37.8 58.7L37.9 57.9L37.9 57.8L38.0 57.3L38.0 57.3L38.1 56.0L38.1 56.0L38.1 55.4L38.2 55.4L38.2 55.0L38.2 55.0L38.2 54.6L38.2 54.6L38.2 54.5L38.2 0.5L38.2 0.5L38.2 0.2L38.1 0.2L38.0 0.0Z",LOGO_M="M99.0 0.0L94.1 0.0L94.1 0.0L93.6 0.0L93.6 0.0L93.5 0.0L93.2 0.2L91.8 1.7L90.8 2.7L90.6 3.0L88.9 4.8L87.3 6.4L87.0 6.8L85.3 8.5L84.9 9.1L83.0 10.9L82.8 11.2L82.0 12.0L81.8 12.3L81.0 13.1L80.8 13.4L79.9 14.2L79.4 14.8L79.0 15.3L78.8 15.6L77.8 16.6L77.5 16.9L76.7 17.7L75.7 18.8L74.6 19.9L74.4 20.2L71.1 23.6L70.7 24.0L69.0 25.8L68.5 26.4L68.1 26.8L67.8 27.2L66.0 29.1L65.8 29.3L64.9 30.2L64.5 30.6L63.8 31.3L63.3 31.9L63.0 32.2L62.9 32.2L62.7 32.2L62.4 31.9L62.1 31.4L61.5 30.9L61.0 30.2L60.4 29.6L59.8 28.9L59.2 28.3L58.7 27.7L58.1 27.1L56.6 25.4L55.7 24.4L55.5 24.2L54.8 23.4L54.4 22.9L53.8 22.3L53.4 21.8L52.9 21.4L52.8 21.3L52.7 21.3L52.7 21.4L52.6 21.6L52.6 24.7L52.6 24.7L52.6 34.7L52.7 34.7L52.7 42.8L52.7 42.9L52.7 43.0L52.8 43.1L54.1 44.4L54.5 44.7L55.4 45.7L55.8 45.9L56.4 46.5L56.7 46.8L57.2 47.3L57.8 47.8L58.8 48.8L59.1 49.1L59.7 49.7L60.0 49.9L60.9 50.9L61.2 51.0L62.1 52.0L62.4 52.2L62.8 52.6L63.0 52.7L63.1 52.7L63.2 52.6L63.4 52.5L64.0 51.9L64.5 51.3L65.3 50.6L65.4 50.3L66.4 49.4L66.6 49.1L67.4 48.3L67.7 47.9L68.5 47.2L68.6 47.0L69.7 45.8L71.2 44.3L72.8 42.5L73.9 41.4L74.4 40.8L76.1 39.1L76.4 38.7L77.3 37.8L77.7 37.4L78.2 36.9L78.4 36.6L79.2 35.9L79.6 35.3L80.4 34.6L80.7 34.2L81.4 33.5L81.6 33.2L82.4 32.5L82.7 32.0L83.6 31.1L83.8 30.9L84.7 30.0L84.9 30.0L85.0 30.1L85.1 30.3L85.1 78.1L85.2 78.2L85.4 78.3L98.9 78.3L99.1 78.2L99.2 78.1L99.2 24.4L99.2 24.4L99.2 24.3L99.3 24.0L99.3 23.8L99.3 23.7L99.3 0.5L99.3 0.4L99.3 0.2L99.2 0.1L99.0 0.0Z";
+function logo(j,m,h){j=j||'#0F172A';m=m||'#F97216';h=h||40;return '<svg viewBox="0 0 99.4 78.4" height="'+h+'" role="img" aria-label="JoMora 3D Logo"><path fill="'+j+'" d="'+LOGO_J+'"/><path fill="'+m+'" d="'+LOGO_M+'"/></svg>';}
+const KEY='jomora_system_v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Number(n)||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const num=(n,d)=>(Number(n)||0).toLocaleString('de-DE',{minimumFractionDigits:d??2,maximumFractionDigits:d??2});
+const mm=n=>(Number(n)||0).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:2});
+const fdate=iso=>iso?iso.slice(0,10).split('-').reverse().join('.'):'';
+const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+(+n||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dur(min){min=Math.round(+min||0);const h=Math.floor(min/60),m=min%60;return (h?h+' h ':'')+m+' min';}
+const CATS={ein:['Etsy-Verkauf','Direktverkauf','Erstattungen','Sonstige Einnahmen'],aus:['Material/Filament','Etsy-Gebühren','Werbung','Versand','Verpackung','Drucker & Hardware','Ersatzteile & Wartung','Strom','Software & Lizenzen','Bürobedarf','Steuern & Abgaben','Sonstiges']};
+const OSTAT={offen:'Offen',druck:'Im Druck',fertig:'Fertig',versendet:'Versendet'};
+const MTYP=['PLA','PLA+','PETG','ABS','ASA','TPU','PA/Nylon','Sonstige'];
+
+function defaults(){return {
+ settings:{firma:'JoMora 3D',inhaber:'',strasse:'',plz:'',ort:'',land:'Deutschland',email:'',telefon:'',web:'jomora.de',steuernr:'',bank:'',iban:'',bic:'',
+  rePrefix:'RE-',reNext:1,zahlungsziel:14,ku:true,kuVorjahr:25000,kuLaufend:100000,vorjahresUmsatz:0,
+  strompreis:0.35,stundensatz:20,fehlquote:5,lowStock:200,etsyListing:0.19,etsyTrans:6.5,etsyPayPct:4,etsyPayFix:0.30,offsite:0},
+ printers:[{id:'p1',name:'Mein Drucker',watt:150,preis:700,lebensdauer:5000,wartung:0.10}],
+ materials:[],bookings:[],invoices:[],customers:[],products:[],orders:[],importLog:[],meta:{lastBackup:null}};}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){const df=defaults();return Object.assign(df,d,{settings:Object.assign(df.settings,d.settings||{}),meta:Object.assign(df.meta,d.meta||{})});}}catch(e){}return defaults();}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Speichern fehlgeschlagen: '+e.message);}}
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2800);}
+
+/* ===== Navigation ===== */
+const NAV=[['dashboard','Übersicht'],['import','Etsy-Import'],['auftraege','Aufträge'],['buchungen','Buchungen'],['rechnungen','Rechnungen'],['guv','GuV / EÜR'],['kalkulation','3D-Kalkulation'],['produkte','Produkte'],['material','Filament & Lager'],['kunden','Kunden'],['einstellungen','Einstellungen']];
+let view='dashboard',year=new Date().getFullYear();
+function go(v){view=v;render();window.scrollTo(0,0);}
+function render(){
+ const cur=view==='rechnung-edit'?'rechnungen':view;
+ $('#nav').innerHTML=NAV.map(n=>'<button class="'+(n[0]===cur?'on':'')+'" onclick="go(\''+n[0]+'\')"><i></i>'+n[1]+'</button>').join('');
+ const lb=S.meta.lastBackup;
+ $('#sideFoot').innerHTML='Daten liegen lokal in diesem Browser.<br>Letzte Sicherung: '+(lb?fdate(lb):'<b style="color:#F97216">noch keine</b>');
+ $('#main').innerHTML=(VIEWS[view]||VIEWS.dashboard)();
+ if(view==='kalkulation')calc();
+ if(view==='rechnung-edit')invSum();
+}
+function head(t,sub,right){return '<header class="top"><div><h1>'+t+'</h1><div class="bar"></div><p>'+(sub||'')+'</p></div><div class="right">'+(right||'')+'</div></header>';}
+function years(){const s=new Set([new Date().getFullYear(),year]);S.bookings.forEach(b=>b.date&&s.add(+b.date.slice(0,4)));S.invoices.forEach(i=>i.date&&s.add(+i.date.slice(0,4)));return [...s].sort((a,b)=>b-a);}
+function yearSel(){return '<select style="width:auto" onchange="year=+this.value;render()">'+years().map(y=>'<option '+(y===year?'selected':'')+'>'+y+'</option>').join('')+'</select>';}
+
+/* ===== Modal ===== */
+let modalSave=null;
+function modal(t,body,fn,btn){$('#mtitle').textContent=t;$('#mbody').innerHTML=body;modalSave=fn;$('#msave').textContent=btn||'Speichern';$('#mbg').classList.add('on');}
+function closeModal(){$('#mbg').classList.remove('on');modalSave=null;}
+$('#msave').onclick=()=>{if(modalSave&&modalSave()!==false)closeModal();};
+const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+const vn=id=>{const x=parseFloat(String(v(id)).replace(',','.'));return isNaN(x)?0:x;};
+function fld(l,id,val,type,extra){return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val)+'" '+(type==='number'?'step="any"':'')+' '+(extra||'')+'></div>';}
+function sel(l,id,opts,val,extra){return '<div class="f"><label for="'+id+'">'+l+'</label><select id="'+id+'" '+(extra||'')+'>'+opts.map(o=>{const k=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return '<option value="'+esc(k)+'" '+(String(k)===String(val)?'selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></div>';}
+
+/* ===== Auswertung ===== */
+function stats(y){const r={ein:0,aus:0,n:0,cat:{ein:{},aus:{}},m:Array.from({length:12},()=>({ein:0,aus:0}))};
+ S.bookings.forEach(b=>{if(!b.date||+b.date.slice(0,4)!==y)return;const a=+b.amount||0,mi=+b.date.slice(5,7)-1;r.n++;r[b.type]+=a;r.m[mi][b.type]+=a;r.cat[b.type][b.cat]=(r.cat[b.type][b.cat]||0)+a;});
+ r.gewinn=r.ein-r.aus;return r;}
+function chart(m){const max=Math.max(1,...m.map(x=>Math.max(x.ein,x.aus)));const W=720,H=210,pad=44,bw=(W-pad)/12;let s='<svg viewBox="0 0 '+W+' '+(H+24)+'" class="chart">';
+ for(let g=0;g<=4;g++){const yy=H-g*(H-10)/4;s+='<line x1="'+pad+'" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="#d9e8ee"/><text x="'+(pad-6)+'" y="'+(yy+3)+'" text-anchor="end" font-size="10" fill="#3f4b5e">'+num(max*g/4,0)+'</text>';}
+ m.forEach((x,i)=>{const x0=pad+i*bw+bw*.14,w=bw*.34,h1=Math.max(0,x.ein)/max*(H-10),h2=Math.max(0,x.aus)/max*(H-10);
+  s+='<rect x="'+x0+'" y="'+(H-h1)+'" width="'+w+'" height="'+h1+'" fill="#548687"><title>Einnahmen '+eur(x.ein)+'</title></rect><rect x="'+(x0+w+2)+'" y="'+(H-h2)+'" width="'+w+'" height="'+h2+'" fill="#F97216"><title>Ausgaben '+eur(x.aus)+'</title></rect><text x="'+(x0+w+1)+'" y="'+(H+16)+'" text-anchor="middle" font-size="11" fill="#0F172A">'+MON[i]+'</text>';});
+ return s+'</svg>';}
+const legend=()=>'<div class="legend"><span><i style="background:#548687"></i>Einnahmen</span><span><i style="background:#F97216"></i>Ausgaben</span></div>';
+function kpi(l,val,cls,sub){return '<div class="kpi '+(cls||'')+'"><span>'+l+'</span><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';}
+function invTotal(i){const net=(i.items||[]).reduce((s,x)=>s+(+x.qty||0)*(+x.price||0),0)+(+i.shipping||0);const ku=i.ku??S.settings.ku;const ust=ku?0:net*0.19;return {netto:net,ust:ust,brutto:net+ust,ku:ku};}
+function kuBox(u,vj,vjSrc){const st=S.settings,pl=Math.min(100,u/st.kuLaufend*100),pv=Math.min(100,vj/st.kuVorjahr*100);
+ let msg='<div class="note">Du liegst unter beiden Grenzen. Die Kleinunternehmerregelung nach § 19 UStG passt.</div>';
+ if(vj>st.kuVorjahr)msg='<div class="note warn">Dein Vorjahresumsatz liegt über '+eur(st.kuVorjahr)+'. Damit gilt die Kleinunternehmerregelung '+year+' nicht. Kläre das mit deiner Steuerberatung.</div>';
+ else if(u>st.kuLaufend)msg='<div class="note warn">Grenze von '+eur(st.kuLaufend)+' überschritten. Ab diesem Umsatz fällt Umsatzsteuer an. Kläre das sofort mit deiner Steuerberatung.</div>';
+ else if(pl>80||pv>80)msg='<div class="note warn">Du näherst dich einer Grenze. Behalte deinen Umsatz im Blick.</div>';
+ return '<h3>Kleinunternehmer-Check '+year+'</h3><div class="small muted">Umsatz laufendes Jahr</div><div class="prog '+(pl>80?'hot':'')+'"><div style="width:'+pl+'%"></div></div><div class="small"><b>'+eur(u)+'</b> von '+eur(st.kuLaufend)+'</div><br><div class="small muted">Umsatz Vorjahr '+(year-1)+' ('+vjSrc+')</div><div class="prog '+(pv>80?'hot':'')+'"><div style="width:'+pv+'%"></div></div><div class="small"><b>'+eur(vj)+'</b> von '+eur(st.kuVorjahr)+'</div>'+msg;}
+
+/* ===== Views ===== */
+const VIEWS={};
+VIEWS.dashboard=()=>{const a=stats(year),p=stats(year-1),st=S.settings;const offen=S.invoices.filter(i=>i.status==='offen');const os=offen.reduce((s,i)=>s+invTotal(i).brutto,0);
+ const vj=p.n?p.ein:(+st.vorjahresUmsatz||0),vjSrc=p.n?'aus Buchungen':'aus Einstellungen';
+ const low=S.materials.filter(x=>(+x.rest||0)<(+st.lowStock||0));const oo=S.orders.filter(o=>o.status!=='versendet');
+ const last=[...S.bookings].sort((x,y)=>(y.date||'').localeCompare(x.date||'')).slice(0,6);
+ const backupWarn=(!S.meta.lastBackup&&S.bookings.length)||(S.meta.lastBackup&&(Date.now()-new Date(S.meta.lastBackup))>30*864e5);
+ return head('Übersicht','Dein Geschäftsjahr '+year+' auf einen Blick.',yearSel()+'<button class="btn primary" onclick="go(\'import\')">Etsy-Daten importieren</button>')+
+ (backupWarn?'<div class="note warn">Deine letzte Datensicherung ist älter als 30 Tage oder fehlt. <a href="#" onclick="exportBackup();return false">Jetzt sichern</a>.</div>':'')+
+ '<div class="kpis">'+kpi('Einnahmen',eur(a.ein))+kpi('Ausgaben',eur(a.aus))+kpi('Gewinn',eur(a.gewinn),a.gewinn<0?'neg':'',a.ein?'Marge '+num(a.gewinn/a.ein*100,1)+' %':'')+kpi('Offene Rechnungen',eur(os),offen.length?'neg':'',offen.length+' offen')+'</div>'+
+ '<div class="grid2"><div class="card"><h3>Monatsverlauf '+year+'</h3>'+legend()+chart(a.m)+'</div><div class="card">'+(st.ku?kuBox(a.ein,vj,vjSrc):'<h3>Regelbesteuerung</h3><p class="muted">Die Kleinunternehmerregelung ist in den Einstellungen ausgeschaltet. Rechnungen enthalten 19 % USt.</p>')+'</div></div>'+
+ '<div class="grid3"><div class="card"><h3>Offene Aufträge ('+oo.length+')</h3>'+(oo.length?'<table>'+oo.slice(0,6).map(o=>'<tr><td>'+esc(o.name||o.buyer)+'<div class="small muted">'+fdate(o.date)+' · '+esc(o.orderId)+'</div></td><td class="r"><span class="badge">'+OSTAT[o.status]+'</span></td></tr>').join('')+'</table>':'<div class="empty">Alles versendet.</div>')+'</div>'+
+ '<div class="card"><h3>Filament knapp</h3>'+(low.length?'<table>'+low.map(m=>'<tr><td>'+esc(m.typ)+' '+esc(m.farbe)+'<div class="small muted">'+esc(m.hersteller)+'</div></td><td class="r"><span class="badge b-warn">'+num(m.rest,0)+' g</span></td></tr>').join('')+'</table>':'<div class="empty">Kein Filament unter '+num(st.lowStock,0)+' g.</div>')+'</div>'+
+ '<div class="card"><h3>Letzte Buchungen</h3>'+(last.length?'<table>'+last.map(b=>'<tr><td>'+esc(b.desc||b.cat)+'<div class="small muted">'+fdate(b.date)+' · '+esc(b.cat)+'</div></td><td class="r '+b.type+'">'+(b.type==='aus'?'−':'')+eur(b.amount)+'</td></tr>').join('')+'</table>':'<div class="empty">Noch keine Buchungen.</div>')+'</div></div>';};
+
+/* ----- Etsy-Import ----- */
+let imp=null;
+const IMPF={
+ statement:[['date','Datum',['date','datum']],['type','Typ',['type','typ','art']],['title','Titel',['title','titel','beschreibung']],['info','Info',['info','information']],['amount','Betrag',['amount','betrag']],['fees','Gebühren & Steuern',['fees & taxes','fees and taxes','gebühren & steuern','gebühren und steuern','gebühren']],['net','Netto',['net','netto','nettobetrag']]],
+ orders:[['date','Verkaufsdatum',['sale date','verkaufsdatum','datum des verkaufs','datum']],['orderId','Bestell-Nr.',['order id','bestellnummer','bestell-id','bestellungs-id']],['name','Name Empfänger',['full name','ship name','vollständiger name','name']],['buyer','Käufer (Nutzername)',['buyer','käufer']],['street','Straße',['street 1','ship address1','straße 1','adresse 1']],['zip','PLZ',['ship zipcode','postleitzahl','plz']],['city','Ort',['ship city','stadt','ort']],['country','Land',['ship country','land']],['items','Anzahl Artikel',['number of items','anzahl der artikel','artikelanzahl']],['value','Bestellwert',['order value','bestellwert','artikelwert']],['discount','Rabatt',['discount amount','rabattbetrag','rabatt']],['shipping','Versand',['shipping','versand','versandkosten']],['fees','Zahlungsgebühren',['card processing fees','zahlungsgebühren','gebühren für die zahlungsabwicklung']],['total','Gesamtbetrag',['order total','gesamtbetrag','bestellsumme']],['net','Netto',['order net','netto','bestellung netto']]]};
+function parseCSV(text){text=text.replace(/^\uFEFF/,'');const first=text.split(/\r?\n/)[0];const cnt=ch=>first.split(ch).length;const d=cnt(';')>cnt(',')?';':(cnt('\t')>cnt(',')?'\t':',');
+ const rows=[];let row=[],f='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else{if(c==='"')q=true;else if(c===d){row.push(f);f='';}else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';}else if(c!=='\r')f+=c;}}
+ if(f!==''||row.length){row.push(f);rows.push(row);}return rows.filter(r=>r.some(x=>String(x).trim()!==''));}
+function parseMoney(s){if(s==null)return NaN;const o=String(s).trim();if(!o||o==='--'||o==='-'||o==='—')return NaN;const neg=/^\(|-\s*[€$£]?\s*\d|^[^\d]*-/.test(o);let t=o.replace(/[^\d,.]/g,'');if(!t)return NaN;const lc=t.lastIndexOf(','),ld=t.lastIndexOf('.');
+ if(lc>-1&&ld>-1){t=lc>ld?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');}else if(lc>-1){t=(t.length-lc-1)<=2?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');}
+ const n=parseFloat(t);return isNaN(n)?NaN:(neg?-n:n);}
+function parseDate(s){s=String(s||'').trim();if(!s)return '';let m;const p=(y,mo,d)=>{y=+y;if(y<100)y+=2000;return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');};
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return p(m[1],m[2],m[3]);
+ if(m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/))return p(m[3],m[2],m[1]);
+ if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))return p(m[3],m[1],m[2]);
+ const MN={jan:1,feb:2,mar:3,'mär':3,apr:4,may:5,mai:5,jun:6,jul:7,aug:8,sep:9,oct:10,okt:10,nov:11,dec:12,dez:12};const low=s.toLowerCase();const ym=low.match(/\b(\d{4})\b/),mn=low.match(/[a-zäöü]{3,}/);
+ if(ym&&mn&&MN[mn[0].slice(0,3)]){const dm=low.replace(ym[1],'').match(/\b(\d{1,2})\b/);if(dm)return p(ym[1],MN[mn[0].slice(0,3)],dm[1]);}
+ return '';}
+function automap(mode,headers){const H=headers.map(h=>String(h).trim().toLowerCase());const map={};IMPF[mode].forEach(([k,,syn])=>{let i=-1;for(const s of syn){i=H.indexOf(s);if(i>-1)break;}if(i<0)for(const s of syn){i=H.findIndex(h=>h.includes(s));if(i>-1)break;}map[k]=i;});return map;}
+function handleFile(file){if(!file)return;const r=new FileReader();r.onload=e=>{const rows=parseCSV(e.target.result);if(rows.length<2){alert('Die Datei enthält keine Daten.');return;}
+ const headers=rows[0].map(h=>String(h).trim());const hl=headers.join('|').toLowerCase();const mode=/order id|bestellnummer|bestell-id|sale date|verkaufsdatum/.test(hl)?'orders':'statement';
+ imp={file:file.name,headers,rows:rows.slice(1),mode,map:automap(mode,headers),book:false};buildPreview();render();};r.readAsText(file,'UTF-8');}
+function getc(r,k){const i=imp.map[k];return i>-1&&i!=null?(r[i]??''):'';}
+function classify(t,net){t=String(t).toLowerCase();
+ if(/deposit|auszahlung|einzahlung|payout|überweisung/.test(t))return {skip:true,type:'aus',cat:'Auszahlung (keine Buchung)'};
+ if(/refund|erstatt/.test(t))return {type:'ein',cat:'Erstattungen'};
+ if(/sale|verkauf/.test(t))return {type:'ein',cat:'Etsy-Verkauf'};
+ if(/marketing|ads|werb|anzeige/.test(t))return {type:'aus',cat:'Werbung'};
+ if(/shipping|versand|label|porto|etikett/.test(t))return {type:'aus',cat:'Versand'};
+ if(/fee|gebühr/.test(t))return {type:'aus',cat:'Etsy-Gebühren'};
+ if(/tax|steuer|vat/.test(t))return {type:'aus',cat:'Steuern & Abgaben'};
+ return net>=0?{type:'ein',cat:'Sonstige Einnahmen'}:{type:'aus',cat:'Sonstiges'};}
+function buildPreview(){const keys=new Set(S.bookings.map(b=>b.key).filter(Boolean));const oids=new Set(S.orders.map(o=>o.orderId));
+ if(imp.mode==='statement'){imp.prev=imp.rows.map(r=>{const date=parseDate(getc(r,'date')),type=getc(r,'type'),title=getc(r,'title'),info=getc(r,'info');let net=parseMoney(getc(r,'net'));
+   if(isNaN(net)){const a=parseMoney(getc(r,'amount')),f=parseMoney(getc(r,'fees'));net=(isNaN(a)?0:a)+(isNaN(f)?0:f);}
+   const c=classify(type,net);const amount=c.type==='ein'?net:-net;const key='st|'+date+'|'+type+'|'+title+'|'+info+'|'+net;const dup=keys.has(key);
+   return {date,typeTxt:type,desc:(title+(info?' – '+info:'')).trim(),type:c.type,cat:c.cat,amount,key,dup,skip:!!c.skip,bad:!date||!net,sel:!c.skip&&!dup&&!!date&&!!net};});}
+ else{imp.prev=imp.rows.map(r=>{const o={orderId:String(getc(r,'orderId')).trim(),date:parseDate(getc(r,'date')),name:getc(r,'name'),buyer:getc(r,'buyer'),street:getc(r,'street'),zip:getc(r,'zip'),city:getc(r,'city'),country:getc(r,'country'),items:getc(r,'items'),value:parseMoney(getc(r,'value')),discount:parseMoney(getc(r,'discount')),shipping:parseMoney(getc(r,'shipping')),fees:parseMoney(getc(r,'fees')),total:parseMoney(getc(r,'total')),net:parseMoney(getc(r,'net'))};
+   ['value','discount','shipping','fees','total','net'].forEach(k=>{if(isNaN(o[k]))o[k]=0;});o.dup=oids.has(o.orderId);o.bad=!o.orderId||!o.date;o.sel=!o.dup&&!o.bad;return o;});}}
+function impSetMode(m){imp.mode=m;imp.map=automap(m,imp.headers);buildPreview();render();}
+function impSetMap(k,i){imp.map[k]=+i;buildPreview();render();}
+function impCount(){return imp.prev.filter(x=>x.sel).length;}
+function impToggle(i,c){imp.prev[i].sel=c;$('#impBtn').textContent=impCount()+' Zeilen importieren';}
+function impAll(c){imp.prev.forEach(x=>{if(!x.dup&&!x.bad)x.sel=c;});render();}
+function doImport(){const sel=imp.prev.filter(x=>x.sel);if(!sel.length){alert('Keine Zeilen ausgewählt.');return;}
+ if(imp.mode==='statement'){sel.forEach(x=>S.bookings.push({id:uid(),date:x.date,type:x.type,cat:x.cat,desc:x.desc||x.typeTxt,amount:Math.round(x.amount*100)/100,beleg:'Etsy-Kontoauszug',source:'etsy',key:x.key}));}
+ else{sel.forEach(o=>{const oo={id:uid(),orderId:o.orderId,date:o.date,name:o.name,buyer:o.buyer,street:o.street,zip:o.zip,city:o.city,country:o.country,items:o.items,value:o.value,discount:Math.abs(o.discount),shipping:o.shipping,fees:Math.abs(o.fees),total:o.total,net:o.net,status:'offen',note:'',src:'etsy'};S.orders.push(oo);
+   if(imp.book){const umsatz=(o.value-Math.abs(o.discount))+o.shipping;S.bookings.push({id:uid(),date:o.date,type:'ein',cat:'Etsy-Verkauf',desc:'Etsy-Bestellung '+o.orderId+' – '+(o.name||o.buyer),amount:Math.round(umsatz*100)/100,beleg:o.orderId,source:'etsy',key:'ord|'+o.orderId});
+    if(o.fees)S.bookings.push({id:uid(),date:o.date,type:'aus',cat:'Etsy-Gebühren',desc:'Zahlungsgebühr Bestellung '+o.orderId,amount:Math.abs(o.fees),beleg:o.orderId,source:'etsy',key:'ordfee|'+o.orderId});}});}
+ S.importLog.unshift({date:new Date().toISOString(),file:imp.file,mode:imp.mode,count:sel.length});save();toast(sel.length+' Zeilen importiert.');imp=null;render();}
+VIEWS.import=()=>{let h=head('Etsy-Import','Lade deine CSV-Dateien aus Etsy hoch. Doppelte Zeilen erkennt das System selbst.');
+ if(!imp){h+='<div class="g2"><div class="card"><h3>1. Datei wählen</h3><div class="dropzone" id="dz" onclick="document.getElementById(\'csvIn\').click()" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="event.preventDefault();this.classList.remove(\'over\');handleFile(event.dataTransfer.files[0])"><b>CSV-Datei hier ablegen</b><br><span class="muted small">oder klicken zum Auswählen</span></div><input type="file" id="csvIn" accept=".csv,text/csv" style="display:none" onchange="handleFile(this.files[0])">'+
+ '<div class="note">Zwei Dateitypen gehen: <b>Kontoauszug</b> (Verkäufe, Gebühren, Werbung, Versandetiketten, Erstattungen) und <b>Bestellungen</b> (Käufer, Adressen, Bestellwerte für Aufträge und Rechnungen).</div></div>'+
+ '<div class="card"><h3>So holst du die Dateien aus Etsy</h3><ol class="steps"><li><b>Kontoauszug:</b> Shop-Manager → Finanzen → Zahlungskonto → Monatsauszug wählen → als CSV herunterladen.</li><li><b>Bestellungen:</b> Shop-Manager → Einstellungen → Optionen → Daten herunterladen → Typ „Bestellungen“ → CSV.</li><li>Datei hier ablegen, Zuordnung prüfen, importieren.</li></ol><div class="note warn">Für die GuV reicht der Kontoauszug. Buchst du zusätzlich Bestellungen als Einnahmen, zählst du Umsätze doppelt.</div><p class="small muted">Menüpfade können sich bei Etsy ändern.</p></div></div>';
+  h+='<div class="card"><h3>Letzte Importe</h3>'+(S.importLog.length?'<table><tr><th>Zeitpunkt</th><th>Datei</th><th>Art</th><th class="r">Zeilen</th></tr>'+S.importLog.slice(0,10).map(l=>'<tr><td>'+fdate(l.date)+' '+l.date.slice(11,16)+'</td><td>'+esc(l.file)+'</td><td>'+(l.mode==='orders'?'Bestellungen':'Kontoauszug')+'</td><td class="r">'+l.count+'</td></tr>').join('')+'</table>':'<div class="empty">Noch kein Import.</div>')+'</div>';return h;}
+ const opts=[[-1,'– nicht vorhanden –']].concat(imp.headers.map((x,i)=>[i,x]));
+ h+='<div class="card"><div class="flex"><h3 style="margin:0">'+esc(imp.file)+'</h3><span class="badge">'+imp.rows.length+' Zeilen</span><span class="sp"></span><div class="tabs" style="margin:0"><button class="'+(imp.mode==='statement'?'on':'')+'" onclick="impSetMode(\'statement\')">Kontoauszug</button><button class="'+(imp.mode==='orders'?'on':'')+'" onclick="impSetMode(\'orders\')">Bestellungen</button></div><button class="btn ghost sm" onclick="imp=null;render()">Abbrechen</button></div>'+
+ '<p class="small muted">Spaltenzuordnung prüfen. Das System hat sie automatisch erkannt.</p><div class="row">'+IMPF[imp.mode].map(([k,l])=>sel(l,'map_'+k,opts,imp.map[k],'onchange="impSetMap(\''+k+'\',this.value)"')).join('')+'</div>'+
+ (imp.mode==='orders'?'<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--navy)"><input type="checkbox" '+(imp.book?'checked':'')+' onchange="imp.book=this.checked"> Bestellungen zusätzlich als Einnahmen buchen (nur, wenn du keinen Kontoauszug importierst)</label>':'')+'</div>';
+ const P=imp.prev;const shown=P.slice(0,300);
+ h+='<div class="card"><div class="flex"><h3 style="margin:0">Vorschau</h3><span class="small muted">'+P.filter(x=>x.dup).length+' bereits vorhanden · '+P.filter(x=>x.skip).length+' Auszahlungen übersprungen</span><span class="sp"></span><button class="btn ghost sm" onclick="impAll(true)">Alle</button><button class="btn ghost sm" onclick="impAll(false)">Keine</button><button class="btn primary" id="impBtn" onclick="doImport()">'+impCount()+' Zeilen importieren</button></div><div class="tbl" style="margin-top:10px">';
+ if(imp.mode==='statement')h+='<table><tr><th></th><th>Datum</th><th>Etsy-Typ</th><th>Beschreibung</th><th>Buchung als</th><th class="r">Betrag</th></tr>'+shown.map((x,i)=>'<tr style="'+(x.dup||x.skip?'opacity:.5':'')+'"><td><input type="checkbox" '+(x.sel?'checked':'')+' onchange="impToggle('+i+',this.checked)"></td><td>'+fdate(x.date)+'</td><td>'+esc(x.typeTxt)+'</td><td>'+esc(x.desc)+(x.dup?' <span class="badge b-mute">vorhanden</span>':'')+'</td><td>'+(x.skip?'<span class="badge b-mute">Auszahlung</span>':'<span class="'+x.type+'">'+(x.type==='ein'?'Einnahme':'Ausgabe')+'</span> · '+esc(x.cat))+'</td><td class="r">'+eur(x.amount)+'</td></tr>').join('')+'</table>';
+ else h+='<table><tr><th></th><th>Datum</th><th>Bestell-Nr.</th><th>Kunde</th><th>Ort</th><th class="r">Wert</th><th class="r">Versand</th><th class="r">Gebühren</th></tr>'+shown.map((x,i)=>'<tr style="'+(x.dup?'opacity:.5':'')+'"><td><input type="checkbox" '+(x.sel?'checked':'')+' onchange="impToggle('+i+',this.checked)"></td><td>'+fdate(x.date)+'</td><td>'+esc(x.orderId)+(x.dup?' <span class="badge b-mute">vorhanden</span>':'')+'</td><td>'+esc(x.name||x.buyer)+'</td><td>'+esc(x.zip)+' '+esc(x.city)+'</td><td class="r">'+eur(x.value-Math.abs(x.discount))+'</td><td class="r">'+eur(x.shipping)+'</td><td class="r">'+eur(Math.abs(x.fees))+'</td></tr>').join('')+'</table>';
+ if(P.length>300)h+='<p class="small muted">Vorschau zeigt 300 von '+P.length+' Zeilen. Importiert wird die ganze Auswahl.</p>';
+ return h+'</div></div>';};
+
+/* ----- Aufträge ----- */
+let ofl='';
+VIEWS.auftraege=()=>{const list=S.orders.filter(o=>!ofl||o.status===ofl).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return head('Aufträge','Behalte im Blick, was gedruckt und versendet werden muss.','<button class="btn ghost" onclick="go(\'import\')">Etsy-Bestellungen importieren</button><button class="btn primary" onclick="editOrder()">Auftrag anlegen</button>')+
+ '<div class="tabs"><button class="'+(!ofl?'on':'')+'" onclick="ofl=\'\';render()">Alle ('+S.orders.length+')</button>'+Object.keys(OSTAT).map(k=>'<button class="'+(ofl===k?'on':'')+'" onclick="ofl=\''+k+'\';render()">'+OSTAT[k]+' ('+S.orders.filter(o=>o.status===k).length+')</button>').join('')+'</div>'+
+ '<div class="card tbl">'+(list.length?'<table><tr><th>Datum</th><th>Bestell-Nr.</th><th>Kunde</th><th>Ort</th><th>Notiz</th><th class="r">Wert</th><th>Status</th><th></th></tr>'+list.map(o=>'<tr><td>'+fdate(o.date)+'</td><td>'+esc(o.orderId)+'</td><td>'+esc(o.name||o.buyer)+'</td><td>'+esc(o.zip)+' '+esc(o.city)+'</td><td class="small">'+esc(o.note)+'</td><td class="r">'+eur((+o.value||0)-(+o.discount||0)+(+o.shipping||0))+'</td><td><select style="width:auto" onchange="setOStat(\''+o.id+'\',this.value)">'+Object.keys(OSTAT).map(k=>'<option value="'+k+'" '+(o.status===k?'selected':'')+'>'+OSTAT[k]+'</option>').join('')+'</select></td><td class="act"><button class="btn petrol sm" onclick="invoiceFromOrder(\''+o.id+'\')">Rechnung</button> <button class="btn ghost sm" onclick="editOrder(\''+o.id+'\')">Bearbeiten</button> <button class="btn danger sm" onclick="delOrder(\''+o.id+'\')">×</button></td></tr>').join('')+'</table>':'<div class="empty">Keine Aufträge. Importiere deine Etsy-Bestellungen oder lege einen Auftrag an.</div>')+'</div>';};
+function setOStat(id,s){S.orders.find(o=>o.id===id).status=s;save();toast('Status: '+OSTAT[s]);}
+function delOrder(id){if(confirm('Auftrag löschen?')){S.orders=S.orders.filter(o=>o.id!==id);save();render();}}
+function editOrder(id){const o=id?S.orders.find(x=>x.id===id):{orderId:'',date:today(),name:'',street:'',zip:'',city:'',country:'Deutschland',value:0,discount:0,shipping:0,status:'offen',note:''};
+ modal(id?'Auftrag bearbeiten':'Auftrag anlegen','<div class="row">'+fld('Bestell-Nr.','o_id',o.orderId)+fld('Datum','o_date',o.date,'date')+'</div>'+fld('Name','o_name',o.name||o.buyer)+fld('Straße','o_street',o.street)+'<div class="row">'+fld('PLZ','o_zip',o.zip)+fld('Ort','o_city',o.city)+fld('Land','o_country',o.country)+'</div><div class="row">'+fld('Artikelwert (€)','o_value',o.value,'number')+fld('Rabatt (€)','o_disc',o.discount,'number')+fld('Versand (€)','o_ship',o.shipping,'number')+'</div>'+fld('Notiz (z. B. Farbe, Maß)','o_note',o.note),
+ ()=>{const d={orderId:v('o_id')||('DIR-'+Date.now().toString().slice(-6)),date:v('o_date'),name:v('o_name'),street:v('o_street'),zip:v('o_zip'),city:v('o_city'),country:v('o_country'),value:vn('o_value'),discount:vn('o_disc'),shipping:vn('o_ship'),note:v('o_note')};
+  if(id)Object.assign(o,d);else S.orders.push(Object.assign({id:uid(),status:'offen',src:'manuell'},d));save();render();});}
+
+/* ----- Buchungen ----- */
+let bf={type:'',cat:'',q:'',m:''};
+VIEWS.buchungen=()=>{const list=S.bookings.filter(b=>b.date&&+b.date.slice(0,4)===year&&(!bf.type||b.type===bf.type)&&(!bf.cat||b.cat===bf.cat)&&(!bf.m||+b.date.slice(5,7)===+bf.m)&&(!bf.q||((b.desc||'')+' '+(b.beleg||'')+' '+b.cat).toLowerCase().includes(bf.q.toLowerCase()))).sort((a,b)=>b.date.localeCompare(a.date));
+ const se=list.filter(b=>b.type==='ein').reduce((s,b)=>s+(+b.amount||0),0),sa=list.filter(b=>b.type==='aus').reduce((s,b)=>s+(+b.amount||0),0);
+ const cats=[...new Set(CATS.ein.concat(CATS.aus,S.bookings.map(b=>b.cat)))];
+ return head('Buchungen','Alle Einnahmen und Ausgaben. Etsy-Importe landen automatisch hier.',yearSel()+'<button class="btn ghost" onclick="exportCSV()">CSV-Export</button><button class="btn primary" onclick="editBooking()">Buchung erfassen</button>')+
+ '<div class="card"><div class="row">'+sel('Art','bf_t',[['','Alle'],['ein','Einnahmen'],['aus','Ausgaben']],bf.type,'onchange="bf.type=this.value;render()"')+sel('Kategorie','bf_c',[['','Alle']].concat(cats),bf.cat,'onchange="bf.cat=this.value;render()"')+sel('Monat','bf_m',[['','Alle']].concat(MON.map((m,i)=>[i+1,m])),bf.m,'onchange="bf.m=this.value;render()"')+fld('Suche','bf_q',bf.q,'text','onchange="bf.q=this.value;render()" placeholder="Text, Beleg-Nr."')+'</div>'+
+ '<div class="flex small"><span>'+list.length+' Buchungen</span><span class="ein">Einnahmen '+eur(se)+'</span><span class="aus">Ausgaben '+eur(sa)+'</span><b>Saldo '+eur(se-sa)+'</b></div></div>'+
+ '<div class="card tbl">'+(list.length?'<table><tr><th>Datum</th><th>Kategorie</th><th>Beschreibung</th><th>Beleg</th><th>Quelle</th><th class="r">Betrag</th><th></th></tr>'+list.map(b=>'<tr><td>'+fdate(b.date)+'</td><td>'+esc(b.cat)+'</td><td>'+esc(b.desc)+'</td><td class="small">'+esc(b.beleg)+'</td><td><span class="badge '+(b.source==='etsy'?'b-ok':'b-mute')+'">'+(b.source==='etsy'?'Etsy':b.source==='rechnung'?'Rechnung':'Manuell')+'</span></td><td class="r '+b.type+'">'+(b.type==='aus'?'−':'')+eur(b.amount)+'</td><td class="act"><button class="btn ghost sm" onclick="editBooking(\''+b.id+'\')">Bearbeiten</button> <button class="btn danger sm" onclick="delBooking(\''+b.id+'\')">×</button></td></tr>').join('')+'</table>':'<div class="empty">Keine Buchungen für diese Auswahl.</div>')+'</div>';};
+function catOpts(t,val){return CATS[t].map(c=>'<option '+(c===val?'selected':'')+'>'+c+'</option>').join('');}
+function editBooking(id,pre){const b=id?S.bookings.find(x=>x.id===id):Object.assign({date:today(),type:'aus',cat:'Material/Filament',desc:'',amount:'',beleg:''},pre||{});
+ modal(id?'Buchung bearbeiten':'Buchung erfassen','<div class="row">'+fld('Datum','b_date',b.date,'date')+sel('Art','b_type',[['ein','Einnahme'],['aus','Ausgabe']],b.type,'onchange="document.getElementById(\'b_cat\').innerHTML=catOpts(this.value)"')+'</div><div class="f"><label>Kategorie</label><select id="b_cat">'+catOpts(b.type,b.cat)+'</select></div>'+fld('Beschreibung','b_desc',b.desc)+'<div class="row">'+fld('Betrag (€, brutto)','b_amount',b.amount,'number')+fld('Beleg-Nr.','b_beleg',b.beleg)+'</div><div class="note small">Als Kleinunternehmer buchst du immer Bruttobeträge. Anschaffungen über 800 € netto werden meist abgeschrieben (AfA). Frag dazu deine Steuerberatung.</div>',
+ ()=>{const d={date:v('b_date'),type:v('b_type'),cat:v('b_cat'),desc:v('b_desc'),amount:vn('b_amount'),beleg:v('b_beleg')};if(!d.date||!d.amount){alert('Datum und Betrag fehlen.');return false;}
+  if(id)Object.assign(b,d);else S.bookings.push(Object.assign({id:uid(),source:'manuell'},d));save();render();toast('Buchung gespeichert.');});}
+function delBooking(id){if(confirm('Buchung löschen?')){S.bookings=S.bookings.filter(b=>b.id!==id);save();render();}}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function exportCSV(){const list=S.bookings.filter(b=>b.date&&+b.date.slice(0,4)===year).sort((a,b)=>a.date.localeCompare(b.date));const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+ const rows=[['Datum','Art','Kategorie','Beschreibung','Beleg','Quelle','Betrag']].concat(list.map(b=>[fdate(b.date),b.type==='ein'?'Einnahme':'Ausgabe',b.cat,b.desc,b.beleg,b.source,num(b.type==='aus'?-b.amount:b.amount)]));
+ download('JoMora_Buchungen_'+year+'.csv','\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');}
+
+/* ----- Rechnungen ----- */
+VIEWS.rechnungen=()=>{const list=S.invoices.filter(i=>+i.date.slice(0,4)===year).sort((a,b)=>b.nr.localeCompare(a.nr));
+ const bs={offen:'b-warn',bezahlt:'b-ok',storniert:'b-mute'};
+ return head('Rechnungen','Rechnungen nach § 14 UStG, mit Kleinunternehmer-Hinweis.',yearSel()+'<button class="btn primary" onclick="newInvoice()">Neue Rechnung</button>')+
+ '<div class="card tbl">'+(list.length?'<table><tr><th>Nr.</th><th>Datum</th><th>Kunde</th><th>Referenz</th><th class="r">Betrag</th><th>Status</th><th></th></tr>'+list.map(i=>'<tr><td><b>'+esc(i.nr)+'</b></td><td>'+fdate(i.date)+'</td><td>'+esc(i.customer.name)+'</td><td class="small">'+esc(i.ref)+'</td><td class="r">'+eur(invTotal(i).brutto)+'</td><td><span class="badge '+bs[i.status]+'">'+i.status[0].toUpperCase()+i.status.slice(1)+'</span>'+(i.paidDate?'<div class="small muted">'+fdate(i.paidDate)+'</div>':'')+'</td><td class="act"><button class="btn sm" onclick="printInvoice(\''+i.id+'\')">Drucken / PDF</button> '+(i.status==='offen'?'<button class="btn petrol sm" onclick="markPaid(\''+i.id+'\')">Bezahlt</button> <button class="btn ghost sm" onclick="editInvoice(\''+i.id+'\')">Bearbeiten</button> ':'')+(i.status!=='storniert'?'<button class="btn danger sm" onclick="stornoInvoice(\''+i.id+'\')">Storno</button>':'')+'</td></tr>').join('')+'</table>':'<div class="empty">Noch keine Rechnungen in '+year+'.</div>')+'</div>'+
+ '<div class="note small">Rechnungsnummern laufen fortlaufend weiter. Lösche keine Rechnungen, storniere sie. Nächste Nummer: <b>'+esc(nextNr(true))+'</b>.</div>';};
+function nextNr(peek){const st=S.settings;const n=st.rePrefix+new Date().getFullYear()+'-'+String(st.reNext).padStart(3,'0');if(!peek){st.reNext++;}return n;}
+let inv=null;
+function newInvoice(pre){inv=Object.assign({id:null,date:today(),ldate:today(),customer:{name:'',strasse:'',plz:'',ort:'',land:'Deutschland',email:''},items:[{desc:'',qty:1,price:0}],shipping:0,ref:'',paidText:'Bitte überweise den Betrag bis zum {faellig} auf das unten genannte Konto.',bookOnPay:true,saveCustomer:true,note:'Vielen Dank für deinen Einkauf.'},pre||{});view='rechnung-edit';render();}
+function editInvoice(id){inv=JSON.parse(JSON.stringify(S.invoices.find(x=>x.id===id)));view='rechnung-edit';render();}
+function invoiceFromOrder(oid){const o=S.orders.find(x=>x.id===oid);const ex=S.invoices.find(i=>i.orderId===oid&&i.status!=='storniert');if(ex&&!confirm('Für diesen Auftrag gibt es schon Rechnung '+ex.nr+'. Trotzdem neu erstellen?'))return;
+ newInvoice({orderId:oid,ldate:o.date||today(),customer:{name:o.name||o.buyer||'',strasse:o.street||'',plz:o.zip||'',ort:o.city||'',land:o.country||'Deutschland',email:''},items:[{desc:(o.src==='etsy'?'Etsy-Bestellung ':'Auftrag ')+o.orderId+(o.note?' – '+o.note:''),qty:1,price:Math.round(((+o.value||0)-(+o.discount||0))*100)/100}],shipping:+o.shipping||0,ref:(o.src==='etsy'?'Etsy-Bestellung ':'')+o.orderId,paidText:o.src==='etsy'?'Der Betrag wurde bereits über Etsy bezahlt.':'Bitte überweise den Betrag bis zum {faellig} auf das unten genannte Konto.',bookOnPay:o.src!=='etsy'});}
+function pickCustomer(id){const c=S.customers.find(x=>x.id===id);if(!c)return;inv.customer={name:c.name,strasse:c.strasse,plz:c.plz,ort:c.ort,land:c.land,email:c.email};inv.saveCustomer=false;render();}
+function addProductItem(id){const p=S.products.find(x=>x.id===id);if(!p)return;inv.items.push({desc:p.name+(p.typ?' ('+p.typ+')':''),qty:1,price:+p.preis||0});render();}
+function invSum(){if(!inv)return;const t=invTotal(inv);const el=$('#invSum');if(el)el.innerHTML='<table><tr><td>Zwischensumme</td><td class="r">'+eur(t.netto)+'</td></tr>'+(t.ku?'':'<tr><td>USt 19 %</td><td class="r">'+eur(t.ust)+'</td></tr>')+'<tr><td><b>Gesamt</b></td><td class="r"><b>'+eur(t.brutto)+'</b></td></tr></table>';}
+VIEWS['rechnung-edit']=()=>{const c=inv.customer;
+ return head(inv.id?'Rechnung '+esc(inv.nr):'Neue Rechnung','Fülle die Felder aus. Die Nummer vergibt das System beim Speichern.','<button class="btn ghost" onclick="inv=null;go(\'rechnungen\')">Abbrechen</button><button class="btn primary" onclick="saveInvoice()">Speichern</button>')+
+ '<div class="g2"><div class="card"><h3>Kunde</h3>'+(S.customers.length?'<div class="f"><label>Aus Kundenliste</label><select onchange="pickCustomer(this.value)"><option value="">– auswählen –</option>'+S.customers.map(k=>'<option value="'+k.id+'">'+esc(k.name)+' · '+esc(k.ort)+'</option>').join('')+'</select></div>':'')+
+ fld('Name','i_name',c.name,'text','oninput="inv.customer.name=this.value"')+fld('Straße und Nr.','i_str',c.strasse,'text','oninput="inv.customer.strasse=this.value"')+'<div class="row">'+fld('PLZ','i_plz',c.plz,'text','oninput="inv.customer.plz=this.value"')+fld('Ort','i_ort',c.ort,'text','oninput="inv.customer.ort=this.value"')+fld('Land','i_land',c.land,'text','oninput="inv.customer.land=this.value"')+'</div>'+fld('E-Mail (optional)','i_mail',c.email,'email','oninput="inv.customer.email=this.value"')+
+ '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+(inv.saveCustomer?'checked':'')+' onchange="inv.saveCustomer=this.checked"> In Kundenliste speichern</label></div>'+
+ '<div class="card"><h3>Rechnungsdaten</h3><div class="row">'+fld('Rechnungsdatum','i_date',inv.date,'date','oninput="inv.date=this.value"')+fld('Leistungs-/Lieferdatum','i_ldate',inv.ldate,'date','oninput="inv.ldate=this.value"')+'</div>'+fld('Referenz (z. B. Etsy-Bestellnr.)','i_ref',inv.ref,'text','oninput="inv.ref=this.value"')+fld('Zahlungshinweis ({faellig} = Fälligkeitsdatum)','i_pay',inv.paidText,'text','oninput="inv.paidText=this.value"')+fld('Schlusstext','i_note',inv.note,'text','oninput="inv.note=this.value"')+
+ '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+(inv.bookOnPay?'checked':'')+' onchange="inv.bookOnPay=this.checked"> Bei Zahlung automatisch als Einnahme buchen</label><p class="small muted">Für Etsy-Bestellungen aus: Die Einnahme kommt schon über den Kontoauszug.</p></div></div>'+
+ '<div class="card"><div class="flex"><h3 style="margin:0">Positionen</h3><span class="sp"></span>'+(S.products.length?'<select style="width:auto" onchange="addProductItem(this.value)"><option value="">+ Produkt hinzufügen</option>'+S.products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · '+eur(p.preis)+'</option>').join('')+'</select>':'')+'<button class="btn ghost sm" onclick="inv.items.push({desc:\'\',qty:1,price:0});render()">+ Freie Position</button></div>'+
+ '<table style="margin-top:10px"><tr><th>Beschreibung</th><th style="width:90px">Menge</th><th style="width:130px">Einzelpreis €</th><th style="width:50px"></th></tr>'+inv.items.map((x,i)=>'<tr><td><input value="'+esc(x.desc)+'" oninput="inv.items['+i+'].desc=this.value" placeholder="z. B. Kabelhalter Tisch, PETG"></td><td><input type="number" step="any" value="'+esc(x.qty)+'" oninput="inv.items['+i+'].qty=+this.value;invSum()"></td><td><input type="number" step="0.01" value="'+esc(x.price)+'" oninput="inv.items['+i+'].price=+this.value;invSum()"></td><td><button class="btn danger sm" onclick="inv.items.splice('+i+',1);render()">×</button></td></tr>').join('')+
+ '<tr><td class="r muted">Versandkosten</td><td></td><td><input type="number" step="0.01" value="'+esc(inv.shipping)+'" oninput="inv.shipping=+this.value;invSum()"></td><td></td></tr></table><div style="max-width:320px;margin:12px 0 0 auto" id="invSum"></div></div>';};
+function saveInvoice(){if(!inv.customer.name){alert('Bitte gib den Kundennamen ein.');return;}if(!inv.items.length||!inv.items.some(x=>x.desc)){alert('Bitte füge mindestens eine Position hinzu.');return;}
+ inv.items=inv.items.filter(x=>x.desc);
+ if(inv.saveCustomer&&!S.customers.some(k=>k.name.toLowerCase()===inv.customer.name.toLowerCase()))S.customers.push(Object.assign({id:uid()},inv.customer));
+ if(!inv.id){inv.id=uid();inv.nr=nextNr();inv.status='offen';inv.ku=S.settings.ku;S.invoices.push(inv);}else{const i=S.invoices.findIndex(x=>x.id===inv.id);S.invoices[i]=inv;}
+ save();toast('Rechnung '+inv.nr+' gespeichert.');const id=inv.id;inv=null;go('rechnungen');if(confirm('Rechnung jetzt drucken oder als PDF speichern?'))printInvoice(id);}
+function markPaid(id){const i=S.invoices.find(x=>x.id===id);const d=prompt('Zahlungsdatum (TT.MM.JJJJ)',fdate(today()));if(d===null)return;const iso=parseDate(d)||today();i.status='bezahlt';i.paidDate=iso;
+ if(i.bookOnPay&&!S.bookings.some(b=>b.key==='inv|'+i.id))S.bookings.push({id:uid(),date:iso,type:'ein',cat:'Direktverkauf',desc:'Rechnung '+i.nr+' – '+i.customer.name,amount:Math.round(invTotal(i).brutto*100)/100,beleg:i.nr,source:'rechnung',key:'inv|'+i.id});
+ const o=i.orderId&&S.orders.find(x=>x.id===i.orderId);save();render();toast('Rechnung '+i.nr+' ist bezahlt.'+(i.bookOnPay?' Einnahme gebucht.':''));}
+function stornoInvoice(id){const i=S.invoices.find(x=>x.id===id);if(!confirm('Rechnung '+i.nr+' stornieren? Eine verknüpfte Einnahme wird entfernt.'))return;i.status='storniert';S.bookings=S.bookings.filter(b=>b.key!=='inv|'+i.id);save();render();}
+function printInvoice(id){const i=S.invoices.find(x=>x.id===id),st=S.settings,t=invTotal(i),c=i.customer;
+ const faellig=fdate(addDays(i.date,st.zahlungsziel));const sender=[st.firma,st.inhaber,st.strasse,(st.plz+' '+st.ort).trim()].filter(Boolean).join(' · ');
+ let rows='',n=0;i.items.forEach(x=>{n++;rows+='<tr><td>'+n+'</td><td>'+esc(x.desc)+'</td><td class="r">'+num(x.qty,0)+'</td><td class="r">'+eur(x.price)+'</td><td class="r">'+eur((+x.qty||0)*(+x.price||0))+'</td></tr>';});
+ if(+i.shipping)rows+='<tr><td>'+(n+1)+'</td><td>Versand</td><td class="r">1</td><td class="r">'+eur(i.shipping)+'</td><td class="r">'+eur(i.shipping)+'</td></tr>';
+ $('#print').innerHTML='<div class="doc"><div class="stripe"></div><div class="hd"><div>'+logo('#0F172A','#F97216',48)+'</div><div style="text-align:right;font-size:9pt;line-height:1.5"><b style="font-stretch:125%;font-weight:800;font-size:12pt">'+esc(st.firma)+'</b><br>'+esc(st.inhaber)+'<br>'+esc(st.strasse)+'<br>'+esc(st.plz)+' '+esc(st.ort)+'<br>'+esc(st.email)+'<br>'+esc(st.web)+'</div></div>'+
+ '<div class="sender">'+esc(sender)+'</div><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="line-height:1.5;font-size:10.5pt">'+esc(c.name)+'<br>'+esc(c.strasse)+'<br>'+esc(c.plz)+' '+esc(c.ort)+(c.land&&c.land!=='Deutschland'?'<br>'+esc(c.land):'')+'</div>'+
+ '<table class="meta" style="width:auto"><tr><td>Rechnungsnummer</td><td><b>'+esc(i.nr)+'</b></td></tr><tr><td>Rechnungsdatum</td><td>'+fdate(i.date)+'</td></tr><tr><td>Leistungsdatum</td><td>'+fdate(i.ldate)+'</td></tr>'+(i.ref?'<tr><td>Referenz</td><td>'+esc(i.ref)+'</td></tr>':'')+(st.steuernr?'<tr><td>Steuernummer</td><td>'+esc(st.steuernr)+'</td></tr>':'')+'</table></div>'+
+ '<h1 style="margin:14mm 0 2mm">Rechnung'+(i.status==='storniert'?' – storniert':'')+'</h1><div style="width:14mm;height:1.2mm;background:#F97216;margin-bottom:7mm"></div>'+
+ '<table class="pos"><tr><th style="width:10mm">Pos.</th><th>Beschreibung</th><th class="r">Menge</th><th class="r">Einzelpreis</th><th class="r">Gesamt</th></tr>'+rows+'</table>'+
+ '<table class="tot" style="width:75mm;margin:4mm 0 0 auto">'+(t.ku?'':'<tr><td>Nettobetrag</td><td class="r">'+eur(t.netto)+'</td></tr><tr><td>USt 19 %</td><td class="r">'+eur(t.ust)+'</td></tr>')+'<tr class="grand"><td>Gesamtbetrag</td><td class="r">'+eur(t.brutto)+'</td></tr></table>'+
+ (t.ku?'<p style="margin-top:8mm"><b>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</b></p>':'')+
+ '<p>'+esc((i.status==='bezahlt'?'Bezahlt am '+fdate(i.paidDate)+'.':i.paidText.replace('{faellig}',faellig)))+'</p><p>'+esc(i.note)+'</p>'+
+ '<div class="ft"><div><b>'+esc(st.firma)+'</b><br>'+esc(st.inhaber)+'<br>'+esc(st.strasse)+', '+esc(st.plz)+' '+esc(st.ort)+'</div><div>'+esc(st.email)+'<br>'+esc(st.telefon)+'<br>'+esc(st.web)+(st.steuernr?'<br>St.-Nr. '+esc(st.steuernr):'')+'</div><div>'+esc(st.bank)+'<br>IBAN '+esc(st.iban)+'<br>BIC '+esc(st.bic)+'</div></div></div>';
+ if(!st.inhaber||!st.strasse)toast('Tipp: Ergänze deine Firmendaten in den Einstellungen.');setTimeout(()=>window.print(),150);}
+
+/* ----- GuV ----- */
+VIEWS.guv=()=>{const a=stats(year),st=S.settings;const tbl=(t)=>{const e=Object.entries(a.cat[t]).sort((x,y)=>y[1]-x[1]);return e.length?e.map(([k,val])=>'<tr><td>'+esc(k)+'</td><td class="r">'+eur(val)+'</td><td class="r muted">'+num(a[t]?val/a[t]*100:0,1)+' %</td></tr>').join(''):'<tr><td colspan="3" class="muted">Keine Buchungen</td></tr>';};
+ return head('GuV / EÜR '+year,'Einnahmen-Überschuss-Rechnung nach Zufluss und Abfluss.',yearSel()+'<button class="btn ghost" onclick="exportCSV()">CSV für Steuerberatung</button><button class="btn primary" onclick="printGuv()">Drucken / PDF</button>')+
+ '<div class="kpis">'+kpi('Betriebseinnahmen',eur(a.ein))+kpi('Betriebsausgaben',eur(a.aus))+kpi(a.gewinn>=0?'Gewinn':'Verlust',eur(a.gewinn),a.gewinn<0?'neg':'')+kpi('Umsatzrendite',a.ein?num(a.gewinn/a.ein*100,1)+' %':'–')+'</div>'+
+ '<div class="g2"><div class="card"><h3>Einnahmen</h3><table>'+tbl('ein')+'<tr><td><b>Summe</b></td><td class="r"><b>'+eur(a.ein)+'</b></td><td></td></tr></table></div><div class="card"><h3>Ausgaben</h3><table>'+tbl('aus')+'<tr><td><b>Summe</b></td><td class="r"><b>'+eur(a.aus)+'</b></td><td></td></tr></table></div></div>'+
+ '<div class="card"><h3>Ergebnis nach Monaten</h3>'+legend()+chart(a.m)+'<div class="tbl"><table><tr><th>Monat</th>'+MON.map(m=>'<th class="r">'+m+'</th>').join('')+'<th class="r">Jahr</th></tr><tr><td>Einnahmen</td>'+a.m.map(x=>'<td class="r">'+num(x.ein,0)+'</td>').join('')+'<td class="r"><b>'+num(a.ein,0)+'</b></td></tr><tr><td>Ausgaben</td>'+a.m.map(x=>'<td class="r">'+num(x.aus,0)+'</td>').join('')+'<td class="r"><b>'+num(a.aus,0)+'</b></td></tr><tr><td><b>Ergebnis</b></td>'+a.m.map(x=>'<td class="r '+(x.ein-x.aus<0?'aus':'')+'">'+num(x.ein-x.aus,0)+'</td>').join('')+'<td class="r"><b>'+num(a.gewinn,0)+'</b></td></tr></table></div></div>'+
+ '<div class="note">'+(st.ku?'Kleinunternehmer: Du weist keine Umsatzsteuer aus und ziehst keine Vorsteuer ab. Alle Beträge sind brutto. ':'')+'Diese Auswertung hilft dir bei der Anlage EÜR. Sie ersetzt keine Steuerberatung. Abschreibungen (AfA) und private Nutzungsanteile prüfst du separat.</div>';};
+function printGuv(){const a=stats(year),st=S.settings;const part=t=>Object.entries(a.cat[t]).sort((x,y)=>y[1]-x[1]).map(([k,val])=>'<tr><td>'+esc(k)+'</td><td class="r">'+eur(val)+'</td></tr>').join('');
+ $('#print').innerHTML='<div class="doc"><div class="stripe"></div><div class="hd"><div>'+logo('#0F172A','#F97216',40)+'</div><div style="text-align:right;font-size:9pt">'+esc(st.firma)+'<br>'+esc(st.inhaber)+'<br>Stand: '+fdate(today())+'</div></div><h1 style="margin:12mm 0 2mm">Einnahmen-Überschuss-Rechnung '+year+'</h1><div style="width:14mm;height:1.2mm;background:#F97216;margin-bottom:7mm"></div>'+
+ '<table class="pos"><tr><th>Betriebseinnahmen</th><th class="r">Betrag</th></tr>'+part('ein')+'<tr><td><b>Summe Einnahmen</b></td><td class="r"><b>'+eur(a.ein)+'</b></td></tr></table><br><table class="pos"><tr><th>Betriebsausgaben</th><th class="r">Betrag</th></tr>'+part('aus')+'<tr><td><b>Summe Ausgaben</b></td><td class="r"><b>'+eur(a.aus)+'</b></td></tr></table>'+
+ '<table class="tot" style="width:85mm;margin:6mm 0 0 auto"><tr class="grand"><td>'+(a.gewinn>=0?'Gewinn':'Verlust')+'</td><td class="r">'+eur(a.gewinn)+'</td></tr></table>'+(st.ku?'<p style="margin-top:8mm;font-size:9pt">Kleinunternehmer nach § 19 UStG. Alle Beträge brutto.</p>':'')+
+ '<br><table class="pos"><tr><th>Monat</th><th class="r">Einnahmen</th><th class="r">Ausgaben</th><th class="r">Ergebnis</th></tr>'+a.m.map((x,i)=>'<tr><td>'+MON[i]+'</td><td class="r">'+eur(x.ein)+'</td><td class="r">'+eur(x.aus)+'</td><td class="r">'+eur(x.ein-x.aus)+'</td></tr>').join('')+'</table></div>';setTimeout(()=>window.print(),150);}
+
+/* ----- Kalkulation ----- */
+let cs=null,lastCalc=null;
+function csDefault(){return {name:'',kurz:'',materialId:S.materials[0]?S.materials[0].id:'',kgPreis:22,gramm:50,h:2,min:0,stk:1,printerId:S.printers[0]?S.printers[0].id:'',arbeit:10,verpackung:0.5,versandEigen:0,versandKunde:0,marge:30,preisEigen:'',schicht:0.2};}
+function cset(k,val){cs[k]=val;calc();}
+VIEWS.kalkulation=()=>{if(!cs)cs=csDefault();const st=S.settings;const inp=(l,k,type,extra)=>'<div class="f"><label>'+l+'</label><input type="'+(type||'number')+'" '+(type?'':'step="any"')+' value="'+esc(cs[k])+'" oninput="cset(\''+k+'\','+(type?'this.value':'this.value===\'\'?\'\':+this.value')+')" '+(extra||'')+'></div>';
+ return head('3D-Druck-Kalkulation','Material, Strom, Verschleiß, Arbeit und Etsy-Gebühren. Ergebnis: dein Mindest- und Zielpreis.','<button class="btn ghost" onclick="cs=csDefault();render()">Zurücksetzen</button>')+
+ '<div class="grid2"><div><div class="card"><h3>Produkt</h3><div class="row">'+inp('Produktname','name','text','placeholder="z. B. Kabelhalter Tisch"')+inp('Kurzbeschreibung (Etikett)','kurz','text','placeholder="Klemmt an Platten bis 30 mm"')+'</div></div>'+
+ '<div class="card"><h3>Druck</h3><div class="row"><div class="f"><label>Filament</label><select onchange="cset(\'materialId\',this.value);render()"><option value="">Manueller Preis</option>'+S.materials.map(m=>'<option value="'+m.id+'" '+(m.id===cs.materialId?'selected':'')+'>'+esc(m.typ+' '+m.farbe+' · '+eur(m.preisRolle/(m.gewichtRolle||1000)*1000)+'/kg')+'</option>').join('')+'</select></div>'+(cs.materialId?'':inp('Filamentpreis €/kg','kgPreis'))+inp('Gewicht gesamt in g (inkl. Stützen)','gramm')+inp('Teile pro Druckvorgang','stk')+'</div><div class="row">'+inp('Druckzeit Stunden','h')+inp('Druckzeit Minuten','min')+'<div class="f"><label>Drucker</label><select onchange="cset(\'printerId\',this.value)">'+S.printers.map(p=>'<option value="'+p.id+'" '+(p.id===cs.printerId?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></div>'+inp('Schichthöhe mm','schicht')+'</div></div>'+
+ '<div class="card"><h3>Arbeit, Verpackung, Versand</h3><div class="row">'+inp('Arbeitszeit pro Stück (min)','arbeit')+inp('Verpackung pro Stück €','verpackung')+inp('Versand, den du trägst €','versandEigen')+inp('Versand, den Käufer zahlt €','versandKunde')+'</div></div>'+
+ '<div class="card"><h3>Preis</h3><div class="row">'+inp('Zielgewinn in % vom Preis','marge')+inp('Eigener Preis € (optional)','preisEigen')+'</div><p class="small muted">Annahmen aus den Einstellungen: Strom '+num(st.strompreis)+' €/kWh · Stundensatz '+eur(st.stundensatz)+' · Fehldrucke '+num(st.fehlquote,0)+' % · Etsy '+num(st.etsyTrans,1)+' % + '+num(st.etsyPayPct,1)+' % + '+eur(st.etsyPayFix)+' + Einstellgebühr '+eur(st.etsyListing)+(st.offsite?' · Offsite Ads '+num(st.offsite,0)+' %':'')+'</p></div></div>'+
+ '<div><div class="res" id="calcRes"></div></div></div>';};
+function calc(){const el=$('#calcRes');if(!el)return;const st=S.settings,c=cs;const mat=S.materials.find(m=>m.id===c.materialId);const perG=mat?(+mat.preisRolle||0)/(+mat.gewichtRolle||1000):(+c.kgPreis||0)/1000;
+ const pr=S.printers.find(p=>p.id===c.printerId)||S.printers[0]||{watt:0,preis:0,lebensdauer:1,wartung:0};const f=1+(+st.fehlquote||0)/100,stk=Math.max(1,+c.stk||1),hrs=(+c.h||0)+(+c.min||0)/60;
+ const material=(+c.gramm||0)*perG*f/stk,strom=(+pr.watt||0)/1000*hrs*(+st.strompreis||0)*f/stk,abn=((+pr.preis||0)/Math.max(1,+pr.lebensdauer||1)+(+pr.wartung||0))*hrs*f/stk,arbeit=(+c.arbeit||0)/60*(+st.stundensatz||0),verp=+c.verpackung||0,vers=+c.versandEigen||0;
+ const K=material+strom+abn+arbeit+verp+vers,SK=+c.versandKunde||0,r=((+st.etsyTrans||0)+(+st.etsyPayPct||0)+(+st.offsite||0))/100,fix=(+st.etsyListing||0)+(+st.etsyPayFix||0),m=(+c.marge||0)/100;
+ const be=(K+fix-SK*(1-r))/(1-r),den=1-r-m,P=den>0?(K+fix-SK*(1-r))/den:NaN,sug=isFinite(P)?Math.max(0.9,Math.ceil(P+0.1)-0.1):NaN;
+ const own=c.preisEigen!==''&&c.preisEigen!=null&&+c.preisEigen>0;const UP=own?+c.preisEigen:sug;const fees=x=>fix+r*(x+SK),profit=x=>x+SK-fees(x)-K;
+ lastCalc={K,P:UP,profit:profit(UP),gramm:(+c.gramm||0)/stk,zeit:hrs*60/stk,typ:mat?mat.typ:'',material,strom,abn,arbeit};
+ const row=(l,val,cls)=>'<tr class="'+(cls||'')+'"><td>'+l+'</td><td class="r">'+val+'</td></tr>';
+ el.innerHTML='<h3>Ergebnis pro Stück</h3><div class="small" style="color:#9fb4c0">'+(own?'Dein Preis':'Empfohlener Preis')+'</div><div class="big">'+(isFinite(UP)?eur(UP):'–')+'</div><div class="small" style="color:#9fb4c0;margin-bottom:14px">'+(isFinite(P)?'Rechnerisch '+eur(P)+' für '+num(c.marge,0)+' % Gewinn · Mindestpreis '+eur(be):'Zielgewinn zu hoch. Senke den Prozentwert.')+'</div>'+
+ '<table>'+row('Material ('+num(lastCalc.gramm,1)+' g)',eur(material))+row('Strom',eur(strom))+row('Druckerverschleiß & Wartung',eur(abn))+row('Arbeitszeit',eur(arbeit))+row('Verpackung',eur(verp))+row('Versand (dein Anteil)',eur(vers))+row('<b>Herstellkosten</b>','<b>'+eur(K)+'</b>','sum')+
+ (isFinite(UP)?row('Etsy-Gebühren bei '+eur(UP),eur(fees(UP)))+row('Versand vom Käufer','+ '+eur(SK))+row('<b>Gewinn pro Stück</b>','<b style="color:'+(profit(UP)<0?'#F97216':'#E1F5FF')+'">'+eur(profit(UP))+'</b>','sum')+row('Gewinn in % vom Preis',num(UP?profit(UP)/UP*100:0,1)+' %')+row('Druckzeit pro Stück',dur(lastCalc.zeit)):'')+'</table>'+
+ '<div class="flex" style="margin-top:16px"><button class="btn primary" onclick="saveProduct()">Als Produkt speichern</button>'+(mat?'<button class="btn petrol" onclick="consume()">'+num(c.gramm,0)+' g vom Lager abziehen</button>':'')+'</div>'+(S.settings.ku?'<p class="small" style="color:#9fb4c0;margin-top:12px">Kleinunternehmer: Der Preis ist der Endpreis. Keine USt.</p>':'');}
+function saveProduct(){if(!cs.name){alert('Bitte gib einen Produktnamen ein.');return;}const ex=S.products.find(p=>p.name.toLowerCase()===cs.name.toLowerCase());
+ const d={name:cs.name,kurz:cs.kurz,typ:lastCalc.typ,gramm:Math.round(lastCalc.gramm*10)/10,zeit:Math.round(lastCalc.zeit),schicht:+cs.schicht||0,kosten:Math.round(lastCalc.K*100)/100,preis:Math.round(lastCalc.P*100)/100,gewinn:Math.round(lastCalc.profit*100)/100,calc:Object.assign({},cs)};
+ if(ex){if(!confirm('Produkt „'+ex.name+'“ gibt es schon. Überschreiben?'))return;Object.assign(ex,d);}else S.products.push(Object.assign({id:uid()},d));save();toast('Produkt gespeichert.');}
+function consume(){const m=S.materials.find(x=>x.id===cs.materialId);const g=+cs.gramm||0;if(!m||!confirm(num(g,0)+' g von '+m.typ+' '+m.farbe+' abziehen?'))return;m.rest=Math.max(0,(+m.rest||0)-g);save();toast('Rest: '+num(m.rest,0)+' g');}
+
+/* ----- Produkte ----- */
+VIEWS.produkte=()=>head('Produkte','Deine kalkulierten Produkte. Mit Etikett im Markenformat.','<button class="btn primary" onclick="cs=csDefault();go(\'kalkulation\')">Neues Produkt kalkulieren</button>')+
+ '<div class="card tbl">'+(S.products.length?'<table><tr><th>Produkt</th><th>Material</th><th class="r">Gewicht</th><th class="r">Druckzeit</th><th class="r">Kosten</th><th class="r">Preis</th><th class="r">Gewinn</th><th></th></tr>'+S.products.map(p=>'<tr><td><b>'+esc(p.name)+'</b><div class="small muted">'+esc(p.kurz)+'</div></td><td>'+esc(p.typ)+'</td><td class="r">'+num(p.gramm,0)+' g</td><td class="r">'+dur(p.zeit)+'</td><td class="r">'+eur(p.kosten)+'</td><td class="r"><b>'+eur(p.preis)+'</b></td><td class="r '+(p.gewinn<0?'aus':'ein')+'">'+eur(p.gewinn)+'</td><td class="act"><button class="btn petrol sm" onclick="openCalc(\''+p.id+'\')">Kalkulation</button> <button class="btn sm" onclick="printLabel(\''+p.id+'\')">Etikett</button> <button class="btn danger sm" onclick="delProduct(\''+p.id+'\')">×</button></td></tr>').join('')+'</table>':'<div class="empty">Noch keine Produkte. Kalkuliere dein erstes Teil.</div>')+'</div>';
+function openCalc(id){const p=S.products.find(x=>x.id===id);cs=Object.assign(csDefault(),p.calc||{name:p.name});go('kalkulation');}
+function delProduct(id){if(confirm('Produkt löschen?')){S.products=S.products.filter(p=>p.id!==id);save();render();}}
+function printLabel(id){const p=S.products.find(x=>x.id===id);const n=parseInt(prompt('Wie viele Etiketten? (10 passen auf eine A4-Seite)','10'));if(!n||n<1)return;
+ const spec=[p.typ,p.gramm?num(p.gramm,0)+' g':'',p.schicht?'Schicht '+mm(p.schicht)+' mm':''].filter(Boolean).join(' · ');
+ const one='<div class="label"><div class="lg">'+logo('#E1F5FF','#F97216',44)+'</div><div class="tx"><h4>'+esc(p.name)+'</h4><div class="ob"></div>'+(p.kurz?esc(p.kurz)+'<br>':'')+esc(spec)+'<br><br><span style="color:#3f4b5e">'+esc(S.settings.web)+'</span></div></div>';
+ $('#print').innerHTML='<div class="labels">'+Array(n).fill(one).join('')+'</div>';setTimeout(()=>window.print(),150);}
+
+/* ----- Material ----- */
+VIEWS.material=()=>{const st=S.settings;return head('Filament & Lager','Bestand, Preis pro kg und Warnung bei wenig Material.','<button class="btn primary" onclick="editMat()">Filament anlegen</button>')+
+ '<div class="card tbl">'+(S.materials.length?'<table><tr><th>Material</th><th>Farbe</th><th>Hersteller</th><th class="r">Preis/kg</th><th style="width:220px">Bestand</th><th></th></tr>'+S.materials.map(m=>{const p=Math.min(100,(+m.rest||0)/(+m.gewichtRolle||1000)*100),low=(+m.rest||0)<(+st.lowStock||0);
+ return '<tr><td><b>'+esc(m.typ)+'</b></td><td>'+esc(m.farbe)+'</td><td>'+esc(m.hersteller)+'</td><td class="r">'+eur((+m.preisRolle||0)/(+m.gewichtRolle||1000)*1000)+'</td><td><div class="prog '+(low?'hot':'')+'"><div style="width:'+p+'%"></div></div><span class="small">'+num(m.rest,0)+' g '+(low?'<span class="badge b-warn">knapp</span>':'')+'</span></td><td class="act"><button class="btn petrol sm" onclick="addRoll(\''+m.id+'\')">+ Rolle</button> <button class="btn ghost sm" onclick="editMat(\''+m.id+'\')">Bearbeiten</button> <button class="btn danger sm" onclick="delMat(\''+m.id+'\')">×</button></td></tr>';}).join('')+'</table>':'<div class="empty">Noch kein Filament angelegt.</div>')+'</div><p class="small muted">Warnung unter '+num(st.lowStock,0)+' g. Änderbar in den Einstellungen.</p>';};
+function editMat(id){const m=id?S.materials.find(x=>x.id===id):{typ:'PETG',farbe:'',hersteller:'',preisRolle:20,gewichtRolle:1000,rest:1000};
+ modal(id?'Filament bearbeiten':'Filament anlegen','<div class="row">'+sel('Material','m_typ',MTYP,m.typ)+fld('Farbe','m_farbe',m.farbe)+fld('Hersteller','m_her',m.hersteller)+'</div><div class="row">'+fld('Preis pro Rolle (€)','m_preis',m.preisRolle,'number')+fld('Gewicht pro Rolle (g)','m_gew',m.gewichtRolle,'number')+fld('Aktueller Bestand (g)','m_rest',m.rest,'number')+'</div>'+(id?'':'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="m_book" checked> Kauf als Ausgabe buchen</label>'),
+ ()=>{const d={typ:v('m_typ'),farbe:v('m_farbe'),hersteller:v('m_her'),preisRolle:vn('m_preis'),gewichtRolle:vn('m_gew')||1000,rest:vn('m_rest')};
+  if(id)Object.assign(m,d);else{S.materials.push(Object.assign({id:uid()},d));if($('#m_book').checked&&d.preisRolle)S.bookings.push({id:uid(),date:today(),type:'aus',cat:'Material/Filament',desc:'Filament '+d.typ+' '+d.farbe+' '+d.hersteller,amount:d.preisRolle,beleg:'',source:'manuell'});}save();render();});}
+function addRoll(id){const m=S.materials.find(x=>x.id===id);modal('Neue Rolle: '+m.typ+' '+m.farbe,'<div class="row">'+fld('Anzahl Rollen','r_n',1,'number')+fld('Preis pro Rolle (€)','r_p',m.preisRolle,'number')+fld('Kaufdatum','r_d',today(),'date')+'</div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="r_b" checked> Als Ausgabe buchen</label>',
+ ()=>{const n=vn('r_n')||1,p=vn('r_p');m.rest=(+m.rest||0)+n*(+m.gewichtRolle||1000);m.preisRolle=p;if($('#r_b').checked&&p)S.bookings.push({id:uid(),date:v('r_d'),type:'aus',cat:'Material/Filament',desc:n+'× Filament '+m.typ+' '+m.farbe+' '+m.hersteller,amount:Math.round(n*p*100)/100,beleg:'',source:'manuell'});save();render();toast('Bestand: '+num(m.rest,0)+' g');},'Hinzufügen');}
+function delMat(id){if(confirm('Filament löschen?')){S.materials=S.materials.filter(m=>m.id!==id);save();render();}}
+
+/* ----- Kunden ----- */
+VIEWS.kunden=()=>head('Kunden','Kunden für Direktverkäufe und Rechnungen.','<button class="btn primary" onclick="editCust()">Kunde anlegen</button>')+
+ '<div class="card tbl">'+(S.customers.length?'<table><tr><th>Name</th><th>Adresse</th><th>E-Mail</th><th class="r">Rechnungen</th><th class="r">Umsatz</th><th></th></tr>'+S.customers.map(c=>{const iv=S.invoices.filter(i=>i.customer.name===c.name&&i.status!=='storniert');return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.strasse)+', '+esc(c.plz)+' '+esc(c.ort)+'</td><td>'+esc(c.email)+'</td><td class="r">'+iv.length+'</td><td class="r">'+eur(iv.reduce((s,i)=>s+invTotal(i).brutto,0))+'</td><td class="act"><button class="btn petrol sm" onclick="newInvoice({customer:'+esc(JSON.stringify({name:c.name,strasse:c.strasse,plz:c.plz,ort:c.ort,land:c.land,email:c.email}))+',saveCustomer:false})">Rechnung</button> <button class="btn ghost sm" onclick="editCust(\''+c.id+'\')">Bearbeiten</button> <button class="btn danger sm" onclick="delCust(\''+c.id+'\')">×</button></td></tr>';}).join('')+'</table>':'<div class="empty">Noch keine Kunden.</div>')+'</div>';
+function editCust(id){const c=id?S.customers.find(x=>x.id===id):{name:'',strasse:'',plz:'',ort:'',land:'Deutschland',email:''};
+ modal(id?'Kunde bearbeiten':'Kunde anlegen',fld('Name / Firma','c_name',c.name)+fld('Straße und Nr.','c_str',c.strasse)+'<div class="row">'+fld('PLZ','c_plz',c.plz)+fld('Ort','c_ort',c.ort)+fld('Land','c_land',c.land)+'</div>'+fld('E-Mail','c_mail',c.email,'email'),
+ ()=>{const d={name:v('c_name'),strasse:v('c_str'),plz:v('c_plz'),ort:v('c_ort'),land:v('c_land'),email:v('c_mail')};if(!d.name){alert('Name fehlt.');return false;}if(id)Object.assign(c,d);else S.customers.push(Object.assign({id:uid()},d));save();render();});}
+function delCust(id){if(confirm('Kunde löschen? Rechnungen bleiben erhalten.')){S.customers=S.customers.filter(c=>c.id!==id);save();render();}}
+
+/* ----- Einstellungen ----- */
+function setS(k,val,isNum){S.settings[k]=isNum?(parseFloat(String(val).replace(',','.'))||0):val;save();}
+function sf(l,k,isNum,extra){return '<div class="f"><label>'+l+'</label><input '+(isNum?'type="number" step="any"':'')+' value="'+esc(S.settings[k])+'" onchange="setS(\''+k+'\',this.value,'+(isNum?1:0)+')" '+(extra||'')+'></div>';}
+function setP(i,k,val){const p=S.printers[i];p[k]=k==='name'?val:(parseFloat(val)||0);save();}
+VIEWS.einstellungen=()=>{const st=S.settings;return head('Einstellungen','Firmendaten, Steuer, Kalkulationswerte und Datensicherung. Änderungen speichern sofort.')+
+ '<div class="g2"><div class="card"><h3>Firmendaten (für Rechnungen)</h3><div class="row">'+sf('Firmenname','firma')+sf('Inhaber/in','inhaber')+'</div>'+sf('Straße und Nr.','strasse')+'<div class="row">'+sf('PLZ','plz')+sf('Ort','ort')+'</div><div class="row">'+sf('E-Mail','email')+sf('Telefon','telefon')+sf('Website','web')+'</div>'+sf('Steuernummer','steuernr')+'<div class="row">'+sf('Bank','bank')+sf('IBAN','iban')+sf('BIC','bic')+'</div></div>'+
+ '<div><div class="card"><h3>Steuer und Rechnungen</h3><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--navy)"><input type="checkbox" '+(st.ku?'checked':'')+' onchange="S.settings.ku=this.checked;save();render()"> Kleinunternehmerregelung nach § 19 UStG</label><div class="row" style="margin-top:12px">'+sf('Grenze Vorjahr €','kuVorjahr',1)+sf('Grenze laufendes Jahr €','kuLaufend',1)+sf('Umsatz Vorjahr € (falls nicht gebucht)','vorjahresUmsatz',1)+'</div><div class="row">'+sf('Rechnungs-Präfix','rePrefix')+sf('Nächste laufende Nr.','reNext',1)+sf('Zahlungsziel (Tage)','zahlungsziel',1)+'</div><p class="small muted">Grenzen nach Stand 2025: 25.000 € im Vorjahr, 100.000 € im laufenden Jahr. Prüfe sie bei Gesetzesänderungen.</p></div>'+
+ '<div class="card"><h3>Kalkulation und Etsy-Gebühren</h3><div class="row">'+sf('Strompreis €/kWh','strompreis',1)+sf('Stundensatz €/h','stundensatz',1)+sf('Fehldruckquote %','fehlquote',1)+sf('Warnung Filament unter g','lowStock',1)+'</div><div class="row">'+sf('Einstellgebühr €','etsyListing',1)+sf('Transaktionsgebühr %','etsyTrans',1)+sf('Zahlungsabwicklung %','etsyPayPct',1)+sf('Zahlungsabwicklung fix €','etsyPayFix',1)+sf('Offsite Ads % (Ø)','offsite',1)+'</div><p class="small muted">Prüfe die Gebühren regelmäßig im Etsy-Gebührenverzeichnis.</p></div></div></div>'+
+ '<div class="card"><div class="flex"><h3 style="margin:0">Drucker</h3><span class="sp"></span><button class="btn ghost sm" onclick="S.printers.push({id:uid(),name:\'Neuer Drucker\',watt:150,preis:500,lebensdauer:5000,wartung:0.1});save();render()">+ Drucker</button></div><table style="margin-top:10px"><tr><th>Name</th><th>Leistung W (Ø)</th><th>Anschaffung €</th><th>Lebensdauer h</th><th>Wartung €/h</th><th class="r">Kosten/h</th><th></th></tr>'+S.printers.map((p,i)=>'<tr><td><input value="'+esc(p.name)+'" onchange="setP('+i+',\'name\',this.value)"></td><td><input type="number" value="'+p.watt+'" onchange="setP('+i+',\'watt\',this.value);render()"></td><td><input type="number" value="'+p.preis+'" onchange="setP('+i+',\'preis\',this.value);render()"></td><td><input type="number" value="'+p.lebensdauer+'" onchange="setP('+i+',\'lebensdauer\',this.value);render()"></td><td><input type="number" step="0.01" value="'+p.wartung+'" onchange="setP('+i+',\'wartung\',this.value);render()"></td><td class="r">'+eur(p.preis/Math.max(1,p.lebensdauer)+(+p.wartung||0)+p.watt/1000*st.strompreis)+'</td><td>'+(S.printers.length>1?'<button class="btn danger sm" onclick="S.printers.splice('+i+',1);save();render()">×</button>':'')+'</td></tr>').join('')+'</table></div>'+
+ '<div class="card"><h3>Datensicherung</h3><p class="muted">Deine Daten liegen nur in diesem Browser. Sichere sie regelmäßig als Datei, zum Beispiel einmal im Monat. Mit der Datei ziehst du auch auf einen anderen Rechner um.</p><div class="flex"><button class="btn primary" onclick="exportBackup()">Sicherung herunterladen</button><button class="btn ghost" onclick="document.getElementById(\'jsonIn\').click()">Sicherung einspielen</button><span class="sp"></span><button class="btn danger" onclick="resetAll()">Alle Daten löschen</button></div></div>';};
+function exportBackup(){S.meta.lastBackup=new Date().toISOString();save();download('JoMora_Sicherung_'+today()+'.json',JSON.stringify(S,null,1),'application/json');render();toast('Sicherung heruntergeladen.');}
+function importBackup(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(!d.settings||!d.bookings)throw new Error('Keine JoMora-Sicherung');if(!confirm('Alle aktuellen Daten durch die Sicherung ersetzen?'))return;localStorage.setItem(KEY,JSON.stringify(d));S=load();render();toast('Sicherung eingespielt.');}catch(err){alert('Datei ungültig: '+err.message);}el.value='';};r.readAsText(f);}
+function resetAll(){if(confirm('Wirklich ALLE Daten löschen? Lade vorher eine Sicherung herunter.')&&confirm('Letzte Rückfrage: Alles löschen?')){localStorage.removeItem(KEY);S=load();render();}}
+
+$('#sideLogo').innerHTML=logo('#E1F5FF','#F97216',34);
+window.addEventListener('afterprint',()=>{$('#print').innerHTML='';});
+render();
+</script>
+<div id="jm-update" style="display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999;background:#0F172A;color:#E1F5FF;padding:12px 16px;border-radius:10px;font-family:'Archivo',Helvetica,Arial,sans-serif;font-size:14px;box-shadow:0 6px 24px rgba(15,23,42,.35);align-items:center;gap:12px">
+<span>Neue Version da.</span>
+<button id="jm-update-btn" style="background:#F97216;color:#0F172A;border:0;border-radius:6px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer">Jetzt laden</button>
+</div>
+<script>
+/* JoMora Web-App: Offline-Betrieb und Update-Hinweis */
+(function(){
+  if(!('serviceWorker' in navigator) || location.protocol==='file:') return;
+  var reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){ if(reloading) return; reloading=true; location.reload(); });
+  function showUpdate(worker){
+    var bar=document.getElementById('jm-update');
+    bar.style.display='flex';
+    document.getElementById('jm-update-btn').onclick=function(){ worker.postMessage('skipWaiting'); };
+  }
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      if(reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      reg.addEventListener('updatefound',function(){
+        var w=reg.installing;
+        w.addEventListener('statechange',function(){
+          if(w.state==='installed' && navigator.serviceWorker.controller) showUpdate(w);
+        });
+      });
+      setInterval(function(){ reg.update(); }, 60*60*1000);
+    }).catch(function(e){ console.warn('Service Worker nicht registriert:', e); });
+  });
+})();
+</script>
+</body>
+</html>
